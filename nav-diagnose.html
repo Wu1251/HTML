@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>导航诊断</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:24px;line-height:1.6}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    button{height:36px;padding:0 14px;border-radius:8px;border:1px solid #c8d2e5;cursor:pointer}
+    pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto;min-height:280px}
+    .ok{color:#16a34a}.bad{color:#dc2626}
+    a{color:#1d4ed8}
+  </style>
+</head>
+<body>
+  <h1>导航诊断页</h1>
+  <p>用于检测当前站点导航是否可点击、是否捕获到事件、是否可执行跳转。</p>
+
+  <div class="row">
+    <a href="./index.html" target="_blank" rel="noreferrer">打开首页</a>
+    <button id="run-diagnose" type="button">运行当前页检测</button>
+    <button id="run-home-diagnose" type="button">检测首页导航</button>
+    <button id="bind-force-nav" type="button">注入永久诊断跳转监听</button>
+  </div>
+
+  <iframe id="home-frame" src="./index.html" style="width:100%;height:420px;border:1px solid #c8d2e5;border-radius:8px;margin:12px 0"></iframe>
+
+  <pre id="log"></pre>
+
+  <script>
+    (function(){
+      var logNode=document.getElementById('log');
+      function log(msg,cls){
+        var line=document.createElement('div');
+        if(cls)line.className=cls;
+        line.textContent=msg;
+        logNode.appendChild(line);
+      }
+
+      function checkNavInDoc(doc){
+        var nav=doc.querySelector('.main-nav');
+        var links=doc.querySelectorAll('.main-nav .nav-link, .mobile-nav a');
+        return {nav:!!nav,count:links.length};
+      }
+
+      function bindForceNavigate(targetWindow){
+        var doc=targetWindow.document;
+        doc.addEventListener('click',function(e){
+          var a=e.target&&e.target.closest?e.target.closest('.main-nav .nav-link, .mobile-nav a'):null;
+          if(!a)return;
+          var href=(typeof a.getAttribute==='function'&&a.getAttribute('href'))||a.href;
+          if(!href)return;
+          e.preventDefault();
+          log('[capture-click] '+href,'ok');
+          targetWindow.location.assign(href);
+        },true);
+      }
+
+      document.getElementById('bind-force-nav').addEventListener('click',function(){
+        log('准备注入监听...');
+        bindForceNavigate(window);
+        var frame=document.getElementById('home-frame');
+        if(frame&&frame.contentWindow){
+          try{bindForceNavigate(frame.contentWindow);log('已注入首页 iframe 导航监听','ok');}
+          catch(err){log('注入首页 iframe 失败: '+err.message,'bad');}
+        }
+        log('已注入当前页导航监听','ok');
+      });
+
+      document.getElementById('run-diagnose').addEventListener('click',function(){
+        logNode.innerHTML='';
+        log('开始诊断当前页...');
+        var info=checkNavInDoc(document);
+        log('当前页主导航节点: '+(info.nav?'存在':'不存在'),info.nav?'ok':'bad');
+        log('当前页可识别导航链接数量: '+info.count,(info.count>0)?'ok':'bad');
+        log('可调用 window.location.assign(): '+(typeof window.location.assign==='function'),'ok');
+      });
+
+      document.getElementById('run-home-diagnose').addEventListener('click',function(){
+        var frame=document.getElementById('home-frame');
+        log('开始检测首页导航...');
+        if(!frame||!frame.contentWindow){log('首页 iframe 不可用','bad');return;}
+        try{
+          var info=checkNavInDoc(frame.contentWindow.document);
+          log('首页主导航节点: '+(info.nav?'存在':'不存在'),info.nav?'ok':'bad');
+          log('首页可识别导航链接数量: '+info.count,(info.count>0)?'ok':'bad');
+          if(info.count===0){
+            log('说明：layout.js 可能未执行或被提前报错中断，请检查首页控制台首个报错。','bad');
+          }
+        }catch(err){
+          log('读取首页内容失败: '+err.message,'bad');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

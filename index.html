@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN" data-tune="a">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>首页 - 深圳市星图威科技有限公司</title>
+  <meta name="description" content="">
+  <link rel="icon" href="./favicon.ico" type="image/x-icon">
+
+  <!-- 基础样式：重置 / 设计令牌 / 全局 / 组件 / 页面 / 响应式 -->
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <!-- 全站导航：由 assets/js/layout.js 动态注入 -->
+  <div data-layout-header></div>
+
+  <main class="page-main">
+    <!-- ========================
+         顶部轮播 Banner（保留基础轮播交互）
+         - 轮播切换逻辑：assets/js/main.js -> initBanner()
+         - 指示点切换：data-banner-dot
+         ======================== -->
+    <section class="hero-banner section">
+      <div class="hero-banner-shell">
+        <div class="home-banner" data-home-banner>
+          <div class="home-banner-slide is-active" data-banner-slide>
+            <img src="pages/banner-01.jpg" alt="banner-01">
+          </div>
+          <div class="home-banner-slide" data-banner-slide>
+            <img src="pages/banner-02.jpg" alt="banner-02">
+          </div>
+          <div class="home-banner-slide" data-banner-slide>
+            <img src="pages/banner-03.jpg" alt="banner-03">
+          </div>
+
+          <!-- Banner 文字层与行动按钮 -->
+          <div class="home-banner-overlay">
+            <p class="home-banner-kicker">Professional Audio System Solution</p>
+            <h1 class="home-banner-title">打造稳定可靠的专业扩声系统</h1>
+            <p class="home-banner-desc">覆盖会议、演出、教育、文旅等应用场景，为项目提供系统化选型、交付与服务支持。</p>
+            <div class="home-banner-actions">
+              <a class="home-banner-btn is-primary" href="pages/product-center.html?expand=all">查看产品中心</a>
+              <a class="home-banner-btn" href="pages/contact.html">获取方案咨询</a>
+            </div>
+          </div>
+
+          <!-- 轮播指示点 -->
+          <div class="home-banner-dots">
+            <button class="home-banner-dot is-active" type="button" data-banner-dot aria-label="第1张"></button>
+            <button class="home-banner-dot" type="button" data-banner-dot aria-label="第2张"></button>
+            <button class="home-banner-dot" type="button" data-banner-dot aria-label="第3张"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================
+         产品展示区（关键约束）
+         - 图片数据与渲染逻辑由 products-data.js / products.js 控制
+         - 当前仅做视觉样式对齐，不改变图片资源与展示机制
+         ======================== -->
+    <section class="section home-products">
+      <div class="container">
+        <div class="product-matrix">
+          <div class="product-matrix-main" data-home-product-main></div>
+          <div class="product-matrix-side" data-home-product-list></div>
+        </div>
+
+        <!-- 兼容占位：保留原有隐藏图片节点 -->
+        <div class="home-product-images" style="display:none">
+          <img src="pages/product-01.jpg" alt="product-01">
+          <img src="pages/product-02.jpg" alt="product-02">
+          <img src="pages/product-03.jpg" alt="product-03">
+          <img src="pages/product-04.jpg" alt="product-04">
+          <img src="pages/product-05.jpg" alt="product-05">
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- 全站页脚：由 assets/js/layout.js 动态注入 -->
+  <div data-layout-footer></div>
+
+  <!-- 脚本加载顺序：布局 -> 导航交互 -> 卡片 -> 产品数据与渲染 -> 页面交互 -->
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/nav.js"></script>
+  <script src="assets/js/cards.js"></script>
+  <script src="assets/js/products-data.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
